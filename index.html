@@ -1,0 +1,834 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>My Demo FB Page</title>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+  :root{
+    --bg:#0b0f17;
+    --glass: rgba(255,255,255,0.03);
+    --glass-2: rgba(255,255,255,0.04);
+    --accent1: #6ee7ff;
+    --accent2: #9b72ff;
+    --neon: linear-gradient(135deg,var(--accent1),var(--accent2));
+    --glass-border: rgba(255,255,255,0.06);
+    --glass-frost: rgba(255,255,255,0.02);
+    --text: #e6f0ff;
+    --muted: #9aa6bd;
+    --glass-shadow: 0 6px 24px rgba(15,12,40,0.6);
+    font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+  }
+
+  /* Base */
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    overflow-y:scroll;
+    scroll-behavior:smooth;
+  }
+
+  /* Animated background */
+  .bg-animated{
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    z-index:0;
+    background:
+      radial-gradient(600px 300px at 10% 20%, rgba(107,162,255,0.08), transparent 6%),
+      radial-gradient(400px 200px at 90% 80%, rgba(155,114,255,0.06), transparent 6%);
+    animation: bgmove 12s linear infinite alternate;
+    mix-blend-mode:screen;
+  }
+  @keyframes bgmove{from{transform:translateY(0)}to{transform:translateY(-40px)}}
+
+  /* Loading Screen */
+  .loading-screen{
+    position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(180deg, rgba(3,6,12,0.95), rgba(3,6,12,0.92));
+    backdrop-filter: blur(6px);
+  }
+  .loader-wrap{display:flex;flex-direction:column;align-items:center;gap:18px}
+  .logo-glow{
+    font-weight:800;font-size:26px;letter-spacing:1px;
+    background:linear-gradient(90deg,var(--accent1),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent;
+    text-shadow:0 4px 24px rgba(123,90,255,0.14);
+  }
+  .spinner svg{width:64px;height:64px}
+  .spinner svg circle{fill:none;stroke:transparent;stroke-width:4;stroke-linecap:round;stroke:rgba(120,90,255,0.8)}
+  .spinner{animation:spin 1.6s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* Layout */
+  .sidebar{
+    position:fixed;left:18px;top:18px;bottom:18px;width:220px;padding:18px;border-radius:14px;
+    background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    border:1px solid var(--glass-border);backdrop-filter:blur(8px);
+    box-shadow:var(--glass-shadow);z-index:10;display:flex;flex-direction:column;gap:18px;
+  }
+  .brand{display:flex;gap:12px;align-items:center}
+  .brand-logo{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;background:var(--neon);background-size:200% 200%;color:#041018}
+  .brand-name{font-weight:700}
+  .nav{display:flex;flex-direction:column;gap:6px}
+  .nav-item{display:flex;align-items:center;gap:12px;padding:10px;border-radius:10px;background:transparent;color:var(--muted);border:none;cursor:pointer}
+  .nav-item.active{background:linear-gradient(90deg, rgba(110,231,255,0.06), rgba(155,114,255,0.05));color:var(--text);box-shadow:0 6px 18px rgba(120,90,255,0.06)}
+  .nav-item .icon{font-size:18px}
+  .sidebar-footer{margin-top:auto;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+
+  /* Main */
+  .main{margin-left:260px;padding:22px;padding-top:32px;min-height:100vh;display:flex;flex-direction:column;gap:18px;z-index:1}
+  .topbar{display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .search{display:flex;gap:8px;background:var(--glass);padding:8px;border-radius:14px;border:1px solid var(--glass-border);align-items:center;width:100%;max-width:640px}
+  .search input{background:transparent;border:none;outline:none;color:var(--text);padding:6px;font-size:14px;flex:1}
+  .top-actions{display:flex;align-items:center;gap:12px}
+  .icon-btn{background:transparent;border:1px solid transparent;padding:8px;border-radius:10px;color:var(--text);cursor:pointer}
+  .icon-btn:hover{transform:translateY(-3px)}
+  .profile-mini{display:flex;align-items:center;gap:8px;background:var(--glass);padding:6px 10px;border-radius:999px;border:1px solid var(--glass-border)}
+  .profile-mini img{width:34px;height:34px;border-radius:8px}
+
+  /* Cards */
+  .content{z-index:2}
+  .grid{display:grid;gap:18px}
+  .grid-3{grid-template-columns:repeat(3,1fr)}
+  .grid-2{grid-template-columns:2fr 1fr}
+  .lower.grid-3{grid-template-columns:repeat(3,1fr)}
+  .card{padding:16px;border-radius:14px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border:1px solid var(--glass-border);box-shadow:var(--glass-shadow);backdrop-filter:blur(8px)}
+  .card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+  .small{font-size:12px;color:var(--muted)}
+
+  /* Profile Card */
+  .profile-card .profile-top{display:flex;gap:12px;align-items:center}
+  .avatar-wrap{position:relative}
+  .avatar-wrap img{width:72px;height:72px;border-radius:14px;object-fit:cover;border:2px solid rgba(255,255,255,0.04)}
+  .status{position:absolute;right:2px;bottom:2px;width:14px;height:14px;border-radius:50%;border:2px solid rgba(0,0,0,0.4)}
+  .status.online{background:radial-gradient(circle at 30% 30%, #98ffde, #00bfa5)}
+  .profile-info h2{margin:0;font-size:18px}
+  .verified{display:inline-block;background:linear-gradient(90deg,var(--accent1),var(--accent2));-webkit-background-clip:text;color:transparent;margin-left:8px}
+  .counters{display:flex;gap:12px;margin-top:12px}
+  .stat{flex:1;text-align:center}
+  .stat .num{font-weight:700;font-size:18px;display:block}
+  .profile-actions{display:flex;gap:8px;margin-top:12px}
+  .primary-btn{background:linear-gradient(90deg,var(--accent1),var(--accent2));border:none;color:#041018;padding:8px 12px;border-radius:10px;font-weight:700;cursor:pointer;box-shadow:0 10px 30px rgba(108,89,255,0.14)}
+  .ghost-btn{background:transparent;border:1px solid rgba(255,255,255,0.04);padding:8px 10px;border-radius:8px;color:var(--text);cursor:pointer}
+  .icon-btn.edit-btn{padding:8px 10px}
+  .badges{display:flex;gap:8px;margin-top:12px}
+  .badge-item{background:rgba(255,255,255,0.03);padding:6px 10px;border-radius:999px;font-size:12px;color:var(--muted)}
+
+  /* Stats Chart */
+  .stats-grid{display:flex;gap:12px}
+  .small-stat{flex:1}
+  .small-stat label{color:var(--muted);font-size:12px}
+  .small-stat .value{font-weight:700;font-size:14px;margin:6px 0}
+  .stats-card .chart-wrap{margin-top:12px}
+
+  /* Notifications */
+  .notif-list{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px}
+  .notif{display:flex;gap:10px;align-items:center;padding:8px;border-radius:10px}
+  .notif img{width:40px;height:40px;border-radius:8px;object-fit:cover}
+  .badge{background:var(--accent2);color:#041018;padding:3px 6px;border-radius:999px;font-size:12px;margin-left:6px}
+
+  /* Timeline */
+  .timeline-list{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:12px}
+  .timeline-list li{display:flex;gap:12px;align-items:flex-start}
+  .timeline-list .time{min-width:44px;color:var(--muted);font-size:13px}
+
+  /* Trends */
+  .trending-list .trend{display:flex;gap:12px;align-items:center;padding:8px;border-radius:10px}
+  .trending-list img{width:64px;height:64px;border-radius:8px;object-fit:cover}
+  .like-btn{margin-left:auto;background:transparent;border:none;font-size:20px;cursor:pointer;transition:transform .15s}
+  .like-btn.liked{color:var(--accent2);transform:scale(1.08)}
+
+  /* Users */
+  .popular-users .users{display:flex;flex-direction:column;gap:8px}
+  .user{display:flex;align-items:center;gap:12px}
+  .user img{width:40px;height:40px;border-radius:8px}
+
+  /* Skills */
+  .skill-card{margin-bottom:12px}
+  .skill-tags{display:flex;gap:8px;margin-top:8px}
+  .skill-tags span{font-size:12px;padding:6px 8px;background:rgba(255,255,255,0.02);border-radius:8px;color:var(--muted)}
+
+  /* Live */
+  .live-vis{text-align:center;padding:18px 0}
+  .vis-counter{font-size:42px;font-weight:800;background:linear-gradient(90deg,var(--accent1),var(--accent2));-webkit-background-clip:text;color:transparent}
+
+  /* Contact & FAQ */
+  .contact-form{display:flex;flex-direction:column;gap:8px}
+  .contact-form input,.contact-form textarea{background:transparent;border:1px solid rgba(255,255,255,0.03);padding:8px;border-radius:8px;color:var(--text)}
+  .form-actions{display:flex;gap:8px;justify-content:flex-end}
+
+  /* Footer */
+  .footer{display:flex;justify-content:space-between;align-items:center;padding:12px;border-radius:10px;margin-top:14px}
+
+  /* Floating Action Button */
+  .fab{position:fixed;right:26px;bottom:26px;width:56px;height:56px;border-radius:50%;background:linear-gradient(90deg,var(--accent1),var(--accent2));color:#041018;border:none;font-size:22px;box-shadow:0 12px 40px rgba(110,231,255,0.08);cursor:pointer;z-index:20}
+
+  /* Modal */
+  .modal{position:fixed;inset:0;background:rgba(2,4,9,0.6);display:none;align-items:center;justify-content:center;z-index:100}
+  .modal[aria-hidden="false"]{display:flex}
+  .modal-dialog{width:420px;padding:20px;border-radius:12px;position:relative}
+  .close-btn{position:absolute;right:12px;top:12px;background:transparent;border:none;color:var(--muted);font-size:18px}
+
+  /* Responsive */
+  @media (max-width:1100px){
+    .sidebar{left:12px;width:200px}
+    .main{margin-left:240px}
+    .grid-3{grid-template-columns:repeat(2,1fr)}
+    .lower.grid-3{grid-template-columns:repeat(2,1fr)}
+  }
+  @media (max-width:800px){
+    .sidebar{display:none}
+    .main{margin-left:0;padding:16px}
+    .grid-3,.lower.grid-3{grid-template-columns:1fr}
+    .grid-2{grid-template-columns:1fr}
+    .profile-card .avatar-wrap img{width:64px;height:64px}
+    .brand{display:none}
+  }
+
+  /* Custom Scrollbar */
+  ::-webkit-scrollbar{width:10px}
+  ::-webkit-scrollbar-track{background:transparent}
+  ::-webkit-scrollbar-thumb{background:linear-gradient(180deg, rgba(110,231,255,0.12), rgba(155,114,255,0.14));border-radius:999px;border:2px solid rgba(0,0,0,0.2)}
+  /* Firefox */
+  *{scrollbar-width:thin;scrollbar-color: rgba(110,231,255,0.12) transparent}
+
+  /* Ripple */
+  .ripple{position:relative;overflow:hidden}
+  .ripple::after{content:'';position:absolute;border-radius:50%;transform:scale(0);opacity:0;transition:transform .6s,opacity .8s;background:rgba(255,255,255,0.06)}
+  .ripple:active::after{transform:scale(6);opacity:1;transition:0s;left:var(--rx);top:var(--ry);width:var(--rw);height:var(--rw)}
+
+  /* Hover glows */
+  .card:hover{transform:translateY(-6px);transition:transform .35s}
+  .card:hover{box-shadow:0 18px 40px rgba(98,64,255,0.08)}
+  .trend:hover,.notif:hover,.user:hover{background:linear-gradient(90deg, rgba(110,231,255,0.02), rgba(155,114,255,0.02));border-radius:10px}
+
+  /* Small helpers */
+  .muted{color:var(--muted);font-size:13px}
+  glass{}
+
+  /* Animations */
+  .fade-in{animation:fadeIn .6s ease forwards}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none)}
+  </style>
+</head>
+<body class="dark">
+  <!-- Loading Screen -->
+  <div id="loading-screen" class="loading-screen">
+    <div class="loader-wrap">
+      <div class="logo-glow">Inter Line</div>
+      <div class="spinner">
+        <svg viewBox="0 0 50 50" aria-hidden="true">
+          <circle cx="25" cy="25" r="20" stroke-width="4" stroke-linecap="round"></circle>
+        </svg>
+      </div>
+      <div class="loading-text">Loading dashboard...</div>
+    </div>
+  </div>
+
+  <!-- Animated background -->
+  <div class="bg-animated" aria-hidden="true"></div>
+
+  <!-- Scroll to top -->
+  <button id="scrollTop" class="scroll-top" title="Scroll to top" style="display:none;position:fixed;right:20px;bottom:96px;width:44px;height:44px;border-radius:8px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.04);color:var(--text);z-index:30;">▲</button>
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-logo">IL</div>
+      <div class="brand-name">Inter Line</div>
+    </div>
+    <nav class="nav">
+      <button class="nav-item active"><span class="icon">🏠</span><span>Overview</span></button>
+      <button class="nav-item"><span class="icon">🔍</span><span>Discover</span></button>
+      <button class="nav-item"><span class="icon">✉️</span><span>Messages</span></button>
+      <button class="nav-item"><span class="icon">📈</span><span>Analytics</span></button>
+      <button class="nav-item"><span class="icon">⚙️</span><span>Settings</span></button>
+    </nav>
+    <div class="sidebar-footer">
+      <button id="settingsToggle" class="glass-btn ripple" style="padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.03);background:transparent;color:var(--text);">Settings</button>
+      <div class="small-print" style="font-size:12px;color:var(--muted)">v1.0 • © Inter Line</div>
+    </div>
+  </aside>
+
+  <!-- Main layout -->
+  <div class="main">
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="search">
+        <input id="searchInput" placeholder="Search users, posts, tags..." />
+        <button class="ripple" style="background:transparent;border:none;color:var(--muted);padding:6px 8px;border-radius:8px;">🔎</button>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn ripple" id="themeToggle" title="Toggle light/dark">🌗light</button>
+        <button class="icon-btn ripple" id="notifBtn" title="Notifications">
+<a href="https://vt.tiktok.com/ZSCtwCxNm/">
+    <img src="https://i.postimg.cc/wBttJtvb/Screenshot-2026-07-06-15-34-57-967-com-google-android-apps-nbu-files-(1).jpg"
+         width="50"
+         height="50"
+         style="border-radius:50%; object-fit:cover;"
+         alt="image">
+</a>
+        <span class="badge" id="notifCount" style="margin-left:8px">৯৯+</span>নোটিফিকেশন</button>
+        <div class="profile-mini" id="profileMini">
+      <a href="https://youtube.com/shorts/8trzO2AH4m4?si=sIFMuJ4ymcAS1ztg"
+          ><img src="https://i.postimg.cc/BQJbFRWd/Screenshot-2026-07-06-02-28-48-869-com-facebook-katana-(1).jpg" alt="Avatar"></a>
+          <span class="name">Facebook</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Content -->
+    <main class="content">
+      <section class="grid grid-3">
+        <!-- Profile Card -->
+        <article class="card profile-card glass">
+          <div class="profile-top">
+            <div class="avatar-wrap">
+              <img id="profileAvatar" src="https://i.postimg.cc/vTk5K157/lv-0-20260619151711.jpg">
+              <span class="status online" title="Online"></span>
+            </div>
+            <div class="profile-info">
+              <h2><span id="displayNameText">md.ibrahim dpr</span> <span class="verified" title="Verified">✔</span></h2>
+              <p class="handle" id="handleText">@20,1,19,13,9,13</p>
+            </div>
+          </div>
+          <div class="counters">
+            <div class="stat"><span class="num" id="followersCount">12.4k</span><small>Followers</small></div>
+            <div class="stat"><span class="num" id="followingCount">820</span><small>Following</small></div>
+            <div class="stat"><span class="num" id="postsCount">365</span><small>Posts</small></div>
+          </div>
+          <div class="profile-actions">
+            <button id="followBtn" class="primary-btn ripple">Follow</button>
+            <button class="ghost-btn ripple" id="messageBtn">message whatsapp 01786055817</button>
+            <button class="icon-btn edit-btn ripple" id="editProfileBtn" title="Edit profile">✏️</button>
+          </div>
+          <div class="badges">
+            <div class="badge-item">Pro</div>
+            <div class="badge-item">Top Creator</div>
+            <div class="badge-item">Beta</div>
+          </div>
+        </article>
+
+        <!-- Stats & Charts -->
+        <article class="card stats-card glass">
+          <div class="card-header">
+            <h3>future sparkপেজ ওভারভিউ</h3>
+            <div class="small">9 days</div>
+          </div>
+          <div class="stats-grid">
+            <div class="small-stat">
+              <label>Likes</label>
+              <div class="value">4.5k</div>
+              <div class="progress" style="background:rgba(255,255,255,0.03);height:8px;border-radius:8px;overflow:hidden"><div style="width:75%;height:100%;background:linear-gradient(90deg,var(--accent1),var(--accent2));"></div></div>
+            </div>
+            <div class="small-stat">
+              <label>Views</label>
+              <div class="value">1.k</div>
+              <div class="progress" style="background:rgba(255,255,255,0.03);height:8px;border-radius:8px;overflow:hidden"><div style="width:84%;height:100%;background:linear-gradient(90deg,var(--accent1),var(--accent2));"></div></div>
+            </div>
+            <div class="small-stat">
+              <label>Comments</label>
+              <div class="value">৬7টারে☺️</div>
+              <div class="progress" style="background:rgba(255,255,255,0.03);height:8px;border-radius:8px;overflow:hidden"><div style="width:42%;height:100%;background:linear-gradient(90deg,var(--accent1),var(--accent2));"></div></div>
+            </div>
+          </div>
+
+          <div class="chart-wrap" style="margin-top:12px">
+            <canvas id="lineChart" height="120" style="width:100%;height:120px;background:transparent;border-radius:8px"></canvas>
+          </div>
+        </article>
+
+        <!-- Notifications -->
+        <article class="card notifications glass">
+          <div class="card-header">
+            <h3>Recent Notifications</h3>
+            <button class="ghost-btn ripple" id="clearNotifs">Clear</button>
+          </div>
+          <ul id="notifList" class="notif-list">
+            <li class="notif">
+              <img src="https://i.postimg.cc/gcqqdqcs/IMG-20251128-105442-(1).jpg" alt="">
+              <div>
+                <strong>অপেক্ষার সমাপ্তি</strong style="font-size:10px">  আপনার ফটো লাইক করেছেন <span class="muted">2h</span>
+              </div>
+              <button class="icon-btn ripple" style="margin-left:auto">⋯</button>
+            </li>
+            <li class="notif">
+              <img src="https://i.postimg.cc/ZRymp5nL/FB-IMG-1783282133192.jpg" alt="">
+              <div>
+                <strong>*স্বপ্নের জসিম and ইমরুল কায়েস*</strong>   
+আপনাকে একটি কমেন্টে উল্লেখ করেছেন.." <span class="muted">5h</span>
+              </div>
+              <button class="icon-btn ripple" style="margin-left:auto">⋯</button>
+            </li>
+            <li class="notif">
+              <img src="https://i.postimg.cc/vZ6vRR4L/Screenshot-2026-07-06-02-17-15-111-com-facebook-katana-(1).jpg" alt="">
+              <div>
+                <strong>Mostafizur Rhoman</strong> your post reached 10k views <span class="muted">1d</span>
+              </div>
+              <button class="icon-btn ripple" style="margin-left:auto">⋯</button>
+            </li>
+            
+                        <li class="notif">
+              <img src="https://i.postimg.cc/BQJbFRWd/Screenshot-2026-07-06-02-28-48-869-com-facebook-katana-(1).jpg" alt="">
+              <div>
+                <strong>Facebook✔️</strong> আসসালামুআলাইকুম বড় ভাই ভেরিফাই প্রোফাইল লাগবে আপনাকে? <span class="muted">1d</span>
+              </div>
+              <button class="icon-btn ripple" style="margin-left:auto">⋯</button>
+            </li>
+                        <li class="notif">
+              <img src="https://i.postimg.cc/vZ6vRR4L/Screenshot-2026-07-06-02-17-15-111-com-facebook-katana-(1).jpg" alt="">
+              <div>
+                <strong>Mostafizur Rhoman</strong> your post reached 10k views <span class="muted">1d</span>
+              </div>
+              <button class="icon-btn ripple" style="margin-left:auto">⋯</button>
+            </li>
+                        <li class="notif">
+              <img src="https://i.postimg.cc/Xq19mWdm/FB-IMG-1783284855522.jpg" alt="">
+              <div>
+                <strong>President Donald J. Trump ✓</strong> comment On yout vidio...Nice Vidio <span class="muted">1d</span>
+              </div>
+              <button class="icon-btn ripple" style="margin-left:auto">⋯</button>
+            </li>
+                        <li class="notif">
+              <img src="https://i.postimg.cc/FKJmJVT3/FB-IMG-1783285447055.jpg" alt="">
+              <div>
+                <strong>Tarique Rahman✓</strong> comment your vidio:"শুভকামনা তেমার জন্য"<span class="muted">1d</span>
+              </div>
+              <button class="icon-btn ripple" style="margin-left:auto">⋯</button>
+            </li>
+                        <li class="notif">
+              <img src="https://i.postimg.cc/zD4QyY9d/FB-IMG-1783285882878.jpg" alt="">
+              <div>
+                <strong>Kylian Mbappé 𓼓</strong> repled your comment:"তোমার দোয়া চাই" <span class="muted">1d</span>
+              </div>
+              <button class="icon-btn ripple" style="margin-left:auto">⋯</button>
+            </li>
+          </ul>
+        </article>
+      </section>
+
+      <section class="grid grid-2">
+        <!-- Activity Timeline -->
+        <article class="card timeline glass">
+          <div class="card-header"><h3>Activity Timeline</h3><div class="small">Live feed</div></div>
+          <ul id="timelineList" class="timeline-list">
+            <li><span class="time">2m</span><div class="event"><strong>Kaniz Fatema</strong> posted a new photo<span class="muted">• 24 likes</span></div></li>
+            <li><span class="time">10m</span><div class="event"><strong>shohan</strong> views your fropile<span class="muted">• Nice shot!</span></div></li>
+            <li><span class="time">1h</span><div class="event"><strong>humayra</strong> "আপনাকে ফেন্ড রিকোয়েস্ট পাঠিয়েছে"<span class="muted">• accept</span></div></li>
+          </ul>
+        </article>
+
+        <!-- Trending & Popular -->
+        <article class="card trends glass">
+          <div class="card-header"><h3>My Top Vewos Vidio</h3><div class="small">Today</div></div>
+          <div class="trending-list">
+            <div class="trend">
+             
+             <a href="https://youtu.be/kw9jdF5UCA0?si=b8xQ8FJ5m9a3qirP">
+              <img src="https://i.postimg.cc/FHY5SK7n/Screenshot-2026-07-06-00-49-30-201-com-google-android-youtube-(1).jpg" alt="">
+                </a>
+              <div>
+                <h4>sorry humayra</h4>
+                <p class="muted">by <strong>future spark</strong> • 0.004M views </p>👉ভিডিও দেখতে ফটোর উপর ট্যাপ করু </p>
+              </div>
+              <button class="like-btn ripple"><span>♡</span></button>
+            </div>
+            <div class="trend">
+             <a href="https://youtube.com/shorts/R0BDOtPlWTk?si=BR0YC2dAfXcd3nB2">
+              <img src="https://i.postimg.cc/65m6ggZR/IMG-20260325-WA0004-(1).jpg" alt=""></a>
+              <div>
+                <h4>tap for go to vidio</h4>
+                <p class="muted">by <strong>future spark</strong> • 0.028M views||<iফটো তে ক্লিক করে ভিডিও টি দেখুন</i>ফটো তে ক্লিক করে ভিডিও দেখ🙏✅🎇</i></p>
+              </div>
+              <button class="like-btn liked ripple"><span>⛰️</span></button>
+            </div>
+          </div>
+
+          <div class="popular-users" style="margin-top:12px">
+            <h4>my or fb id</h4>
+            <div class="users">
+              <div class="user">
+              <a href="https://www.facebook.com/share/19ERygsR7N/">
+                <img src="https://i.postimg.cc/Hn5GNv1Q/FB-IMG-1783278725949.jpg" alt="">
+                <div><strong>নিঃসার্থ বালক</strong><span class="muted">•২২+জন বন্ধু
+          </span></div>
+                <button class="glass-btn small ripple" style="margin-left:auto;padding:6px 8px;border-radius:8px;border:1px solid rgba(255,255,255,0.03);background:transparent;color:var(--text);">Follow</button>
+              </div></a>
+              <div class="user">
+                <img src="https://i.postimg.cc/Y28QG2cc/FB-IMG-1783279221388.jpg" alt="🙏">
+                <div><strong>অপেক্ষার সমাপ্তি</strong><span class="muted">• 42জন ব্যাক্তি </span></div>
+                <button class="glass-btn small followed ripple" style="margin-left:auto;padding:6px 8px;border-radius:8px;border:1px solid rgba(255,255,255,0.03);background:transparent;color:var(--text);">Follow</button>
+              </div>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section class="grid grid-3 lower">
+        <!-- Skills & Achievements -->
+        <article class="card skills glass">
+          <div class="card-header"><h3>My Platfrom🎇</h3></div>
+          <div class="skill-card">
+            <h4>Content Creationn <span class="muted">22%</span></h4>
+            <div class="progress" style="background:rgba(255,255,255,220.03);height:10px;border-radius:10px;overflow:hidden"><div style="width:85%;height:100%;background:linear-gradient(90deg,var(--accent1),var(--accent2));"></div></div>
+            <div class="skill-tags"><span>Video</span><span>Editinbg</span><span>Photo</span></div>
+          </div>
+          <div class="skill-card">
+            <h4>views Count<span class="muted">69%</span></h4>
+            <div class="progress" style="background:rgba(255,255,255,0.03);height:10px;border-radius:10px;overflow:hidden"><div style="width:69%;height:100%;background:linear-gradient(90deg,var(--accent1),var(--accent2));"></div></div>
+            <div class="skill-tags"><span>Engagement</span><span>Strategy</span></div>
+          </div>
+<div class="achievements" style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+
+    <a href="https://www.facebook.com/share/19mmsbi4Fe/" target="_blank" style="text-decoration:none;color:inherit;">
+        <div class="ach" style="background:rgba(24, 119, 242, 0.5);padding:8px;border-radius:8px">
+            🅕▶ 𝔽𝕒𝕔𝕖𝕓𝕠𝕠𝕜
+        </div>
+    </a>
+
+    <a href="https://youtube.com/@infinity_mix_bd?si=VX5YKhabcDuOu3CG" target="_blank" style="text-decoration:none;color:inherit;">
+        <div class="ach" style="background:rgba(255,2,5,0.5);padding:8px;border-radius:8px">
+            📺 ▶ 𝕐𝕠𝕦𝕋𝕦𝕓𝕖
+        </div>
+    </a>
+
+</div>
+   <div class="ach" style="background:rgba(0,0,0,9);padding:8px;border-radius:8px">
+    <a href="https://www.tiktok.com/@ibrahimislam.tas2009mim?_r=1&_t=ZS-97moH7L3m2z" target="_blank" style="text-decoration:none; color:white;">
+       🅣 🎵 𝕋𝕚𝕜𝕋𝕠𝕜
+    </a>
+</div>
+          </div>
+        </article>
+
+        <!-- Live Visitor Counter -->
+        <article class="card live glass">
+          <div class="card-header"><h3>Live Demo Visitors</h3><div class="small">Now</div></div>
+          <div class="live-vis">
+            <div class="vis-counter" id="liveCount">482</div>
+            <div class="muted">visitors online</div>
+          </div>
+          <div class="mini-stats" style="display:flex;gap:12px;justify-content:space-around;margin-top:12px">
+            <div><small>New</small><div>+34</div></div>
+            <div><small>Peak</small><div>2.4k</div></div>
+            <div><small>Avg</small><div>920</div></div>
+          </div>
+        </article>
+
+        <!-- Contact & FAQ -->
+        <article class="card contact glass">
+          <div class="card-header"><h3>Contact & FAQ</h3></div>
+          <form id="contactForm" class="contact-form">
+            <input name="name" placeholder="Your name" required>
+            <input name="email" placeholder="Email" required>
+            <textarea name="messge" rows="3" placeholder="How can we help?"></textarea>
+            <div class="form-actions">
+              <button class="primary-btn ripple" type="submit">Send</button>
+              <button type="button" class="ghost-btn ripple" id="faqBtn">FAQ</button>
+            </div>
+          </form>
+          <div class="faq" id="faq" style="margin-top:12px">
+            <details><summary>mr ibrahimআমি আমার আ্যকাউন্টটি ভেরিফাই করতে চাই🙏</summary><p class="muted">Go to Settings &gt; Verification and follow prompts.</p></details>
+            <details><summary>How to export analytics?</summary><p class="muted">Analytics &gt; Export as CSV or PDF.</p></details>
+          </div>
+        </article>
+      </section>
+    </main>
+<hr>
+
+    <!-- Footer -->
+    <footer class="footer glass" style="background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.01));border:1px solid rgba(255,255,255,0.02);">
+      <div>© 2026 tap for top Line • Designed with ibrahim</div>
+      <div class="footer-links" style="display:flex;gap:12px">
+        <a href="#" style="color:var(--muted);text-decoration:none">Privacy</a>
+        <a href="#" style="color:var(--muted);text-decoration:none">Terms</a>
+        <a href="#" style="color:var(--muted);text-decoration:none">Contact 01786055817</a>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Floating Action Button -->
+  <button id="fab" class="fab ripple" title="New Post">✚</button>
+
+  <!-- Profile Edit Modal -->
+  <div id="editModal" class="modal" aria-hidden="true">
+    <div class="modal-dialog glass" style="background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border:1px solid rgba(255,255,255,0.03);">
+      <button class="close-btn ripple" id="closeModal">✕</button>
+      <h3>Edit Profile</h3>
+      <form id="editForm" style="display:flex;flex-direction:column;gap:10px">
+        <div class="form-row" style="display:flex;gap:12px;align-items:center">
+          <label style="min-width:64px">Avatar</label>
+          <div class="upload" style="display:flex;gap:12px;align-items:center">
+            <img id="avatarPreview" src="https://i.pravatar.cc/120?img=12" alt="Preview" style="width:72px;height:72px;border-radius:10px;object-fit:cover;border:1px solid rgba(255,255,255,0.04)">
+            <input id="avatarInput" type="file" accept="image/*">
+          </div>
+        </div>
+        <div class="form-row">
+          <label>Display Name</label>
+          <input id="displayName" type="text" value="Nova St. Clair" style="padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.03);background:transparent;color:var(--text)">
+        </div>
+        <div class="form-row">
+          <label>Username</label>
+          <input id="userHandle" type="text" value="@novast" style="padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.03);background:transparent;color:var(--text)">
+        </div>
+        <div class="form-actions" style="justify-content:flex-end">
+          <button type="submit" class="primary-btn ripple">Save</button>
+          <button type="button" class="ghost-btn ripple" id="cancelEdit">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+  // Inter Line - Vanilla JS interactions (single-file)
+  document.addEventListener('DOMContentLoaded', () => {
+    // Simulated load
+    setTimeout(hideLoader, 900);
+
+    // Ripple effect calculation
+    document.querySelectorAll('.ripple').forEach(btn => {
+      btn.addEventListener('pointerdown', e => {
+        const rect = btn.getBoundingClientRect();
+        const size = Math.max(rect.width, rect.height) * 1.2;
+        btn.style.setProperty('--rw', size + 'px');
+        btn.style.setProperty('--rx', (e.clientX - rect.left - size / 2) + 'px');
+        btn.style.setProperty('--ry', (e.clientY - rect.top - size / 2) + 'px');
+      });
+    });
+
+    // Theme toggle
+    const themeToggle = document.getElementById('themeToggle');
+    themeToggle.addEventListener('click', () => {
+      document.body.classList.toggle('dark');
+      if (document.body.classList.contains('dark')) {
+        document.documentElement.style.setProperty('--bg','#0b0f17');
+        document.documentElement.style.setProperty('--text','#e6f0ff');
+        document.documentElement.style.setProperty('--muted','#9aa6bd');
+        document.documentElement.style.setProperty('--glass-border','rgba(255,255,255,0.06)');
+      } else {
+        document.documentElement.style.setProperty('--bg','#f4f7fb');
+        document.documentElement.style.setProperty('--text','#071029');
+        document.documentElement.style.setProperty('--muted','#5b6b7a');
+        document.documentElement.style.setProperty('--glass-border','rgba(7,10,18,0.04)');
+      }
+    });
+
+    // Follow toggle
+    const followBtn = document.getElementById('followBtn');
+    followBtn.addEventListener('click', () => {
+      followBtn.classList.toggle('following');
+      if (followBtn.classList.contains('following')) {
+        followBtn.textContent = 'Following';
+        followBtn.style.background = 'transparent';
+        followBtn.style.border = '1px solid rgba(255,255,255,0.04)';
+      } else {
+        followBtn.textContent = 'Follow';
+        followBtn.style.background = '';
+        followBtn.style.border = '';
+      }
+      followBtn.animate([{ transform: 'scale(0.95)' }, { transform: 'scale(1.03)' }, { transform: 'scale(1)' }], { duration: 260 });
+    });
+
+    // Like buttons
+    document.querySelectorAll('.like-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        btn.classList.toggle('liked');
+        const span = btn.querySelector('span');
+        if (btn.classList.contains('liked')) span.textContent = '♥'; else span.textContent = '♡';
+        btn.animate([{ transform: 'scale(0.9)' }, { transform: 'scale(1.1)' }, { transform: 'scale(1)' }], { duration: 300 });
+      });
+    });
+
+    // Message button (demo)
+    document.getElementById('messageBtn').addEventListener('click', () => {
+      alert('Message window (demo).');
+    });
+
+    // Notifications
+    const notifBtn = document.getElementById('notifBtn');
+    const notifList = document.getElementById('notifList');
+    notifBtn.addEventListener('click', () => {
+      notifList.querySelectorAll('li').forEach(li => li.classList.toggle('fade-in'));
+    });
+    document.getElementById('clearNotifs').addEventListener('click', () => {
+      notifList.innerHTML = '<li class="muted" style="padding:8px">No notifications</li>';
+      document.getElementById('notifCount').style.display = 'none';
+    });
+
+    // Settings panel (simple)
+    const settingsToggle = document.getElementById('settingsToggle');
+    settingsToggle.addEventListener('click', () => {
+      alert('Settings panel (demo).');
+    });
+
+    // Scroll to top button
+    const scrollTop = document.getElementById('scrollTop');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 400) scrollTop.style.display = 'block'; else scrollTop.style.display = 'none';
+    });
+    scrollTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+    // Profile edit modal
+    const editModal = document.getElementById('editModal');
+    const editProfileBtn = document.getElementById('editProfileBtn');
+    const closeModal = document.getElementById('closeModal');
+    const cancelEdit = document.getElementById('cancelEdit');
+    const avatarInput = document.getElementById('avatarInput');
+    const avatarPreview = document.getElementById('avatarPreview');
+    editProfileBtn.addEventListener('click', () => { editModal.setAttribute('aria-hidden','false'); });
+    closeModal.addEventListener('click', () => { editModal.setAttribute('aria-hidden','true'); });
+    cancelEdit.addEventListener('click', () => { editModal.setAttribute('aria-hidden','true'); });
+
+    avatarInput.addEventListener('change', (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = function(ev){
+        avatarPreview.src = ev.target.result;
+        document.getElementById('profileAvatar').src = ev.target.result;
+        const miniImg = document.querySelector('#profileMini img');
+        if (miniImg) miniImg.src = ev.target.result;
+      };
+      reader.readAsDataURL(f);
+    });
+
+    // Contact form demo
+    document.getElementById('contactForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      alert('Message sent! (demo)');
+      e.target.reset();
+    });
+
+    // FAQ toggle button
+    document.getElementById('faqBtn').addEventListener('click', () => {
+      document.getElementById('faq').classList.toggle('open');
+    });
+
+    // FAB click
+    document.getElementById('fab').addEventListener('click', () => {
+      alert('New Post modal (demo).');
+    });
+
+    // Profile edit save
+    document.getElementById('editForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('displayName').value;
+      const handle = document.getElementById('userHandle').value;
+      document.getElementById('displayNameText').textContent = name;
+      document.getElementById('handleText').textContent = handle;
+      editModal.setAttribute('aria-hidden','true');
+    });
+
+    // Live visitor simulation
+    let live = document.getElementById('liveCount');
+    let liveNum = parseInt(live.textContent);
+    setInterval(() => {
+      const change = Math.floor(Math.random() * 7) - 2; // -2..+4
+      liveNum = Math.max(120, liveNum + change);
+      live.textContent = liveNum;
+    }, 2000);
+
+    // Chart - Line (canvas)
+    drawLineChart();
+
+    // Smooth small animations for timeline
+    const timeline = document.getElementById('timelineList');
+    Array.from(timeline.children).forEach((li, i) => setTimeout(()=>li.classList.add('fade-in'), i*120));
+
+    // small visual boosts (hover glows)
+    document.querySelectorAll('.trend, .notif, .user').forEach(el=>{
+      el.addEventListener('mouseenter', ()=> el.animate([{opacity:0.96},{opacity:1}],{duration:220}));
+    });
+  });
+
+  // Hide loader function
+  function hideLoader(){
+    const loader = document.getElementById('loading-screen');
+    if (!loader) return;
+    loader.style.transition = 'opacity .6s';
+    loader.style.opacity = '0';
+    setTimeout(()=>loader.remove(),700);
+  }
+
+  /* Chart drawing function using Canvas API */
+  function drawLineChart(){
+    const canvas = document.getElementById('lineChart');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+
+    // handle high-DPI
+    const DPR = window.devicePixelRatio || 1;
+    const wCSS = canvas.clientWidth;
+    const hCSS = canvas.clientHeight;
+    canvas.width = Math.max(300, Math.floor(wCSS * DPR));
+    canvas.height = Math.max(120, Math.floor(hCSS * DPR));
+    ctx.scale(DPR, DPR);
+
+    // sample data (7 days)
+    const labels = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+    const data = [120,200,180,220,260,320,300];
+
+    // clear
+    ctx.clearRect(0,0,wCSS,hCSS);
+
+    // background grid
+    ctx.strokeStyle = 'rgba(255,255,255,0.03)';
+    ctx.lineWidth = 1;
+    for (let i=0;i<=4;i++){
+      const y = (hCSS/4)*i;
+      ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(wCSS,y); ctx.stroke();
+    }
+
+    // draw line path
+    const max = Math.max(...data);
+    ctx.beginPath();
+    data.forEach((val, idx) => {
+      const x = (wCSS / (data.length-1)) * idx;
+      const y = hCSS - (val / max) * hCSS;
+      if (idx===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+    });
+    // stroke gradient
+    const grad = ctx.createLinearGradient(0,0,wCSS,0);
+    grad.addColorStop(0, 'rgba(110,231,255,0.95)');
+    grad.addColorStop(1, 'rgba(155,114,255,0.95)');
+    ctx.strokeStyle = grad;
+    ctx.lineWidth = 2.8;
+    ctx.stroke();
+
+    // fill under curve
+    ctx.lineTo(wCSS, hCSS);
+    ctx.lineTo(0, hCSS);
+    ctx.closePath();
+    const fillGrad = ctx.createLinearGradient(0,0,0,hCSS);
+    fillGrad.addColorStop(0, 'rgba(110,231,255,0.12)');
+    fillGrad.addColorStop(1, 'rgba(155,114,255,0.02)');
+    ctx.fillStyle = fillGrad;
+    ctx.fill();
+
+    // draw points
+    data.forEach((val, idx) => {
+      const x = (wCSS / (data.length-1)) * idx;
+      const y = hCSS - (val / max) * hCSS;
+      ctx.beginPath(); ctx.arc(x,y,3.6,0,Math.PI*2);
+      ctx.fillStyle = '#fff'; ctx.fill();
+      ctx.strokeStyle = 'rgba(0,0,0,0.08)'; ctx.stroke();
+    });
+
+    // labels
+    ctx.fillStyle = 'rgba(255,255,255,0.6)';
+    ctx.font = '12px Inter, system-ui, sans-serif';
+    labels.forEach((lab, idx) => {
+      const x = (wCSS / (labels.length-1)) * idx;
+      ctx.fillText(lab, x-10, hCSS+16);
+    });
+  }
+  </script>
+</body>
+    </html>
